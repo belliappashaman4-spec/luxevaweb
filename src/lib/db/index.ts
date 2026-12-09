@@ -1,6 +1,10 @@
 import crypto from "crypto";
 import { getSqliteDb } from "./sqlite";
-import { getSupabaseServiceClient, isSupabaseConfigured } from "../supabase/server";
+import {
+  getSupabasePublicClient,
+  getSupabaseServiceClient,
+  isSupabaseConfigured,
+} from "../supabase/server";
 import { DEFAULT_SITE_CONTENT, DEFAULT_SITE_SETTINGS } from "../seed-data";
 import { hashPassword } from "../security";
 import type {
@@ -67,7 +71,7 @@ function toPlain<T>(val: T): T {
 // ============================================================================
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
     const { data } = await sb.from("site_settings").select("*").eq("id", "default").maybeSingle();
     if (data) return data as SiteSettings;
     return DEFAULT_SITE_SETTINGS;
@@ -130,7 +134,7 @@ export async function updateSiteSettings(patch: Partial<SiteSettings>): Promise<
 export async function getSiteContent(): Promise<SiteContentBundle> {
   const merged: Record<string, unknown> = { ...DEFAULT_SITE_CONTENT };
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
     const { data } = await sb.from("site_content").select("section_key, content_json");
     if (data) {
       for (const row of data) {
@@ -209,7 +213,7 @@ function mapService(r: Record<string, unknown>): ServiceItem {
 
 export async function listServices(onlyAvailable = false): Promise<ServiceItem[]> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
     let q = sb.from("services").select("*").order("sort_order", { ascending: true });
     if (onlyAvailable) q = q.eq("is_available", true);
     const { data } = await q;
@@ -224,7 +228,7 @@ export async function listServices(onlyAvailable = false): Promise<ServiceItem[]
 
 export async function getServiceBySlug(slug: string): Promise<ServiceItem | null> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
     const { data } = await sb.from("services").select("*").eq("slug", slug).maybeSingle();
     return data ? mapService(data as Record<string, unknown>) : null;
   }
@@ -365,7 +369,9 @@ export async function listProjects(opts?: {
   category?: string;
 }): Promise<ProjectItem[]> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = opts?.onlyPublished
+      ? getSupabasePublicClient() || getSupabaseServiceClient()!
+      : getSupabaseServiceClient()!;
     let q = sb.from("projects").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
     if (opts?.onlyPublished) q = q.eq("status", "published");
     if (opts?.featuredOnly) q = q.eq("is_featured", true);
@@ -399,7 +405,9 @@ export async function getProjectBySlug(
   includeDraft = false
 ): Promise<ProjectItem | null> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = !includeDraft
+      ? getSupabasePublicClient() || getSupabaseServiceClient()!
+      : getSupabaseServiceClient()!;
     let q = sb.from("projects").select("*").eq("slug", slug);
     if (!includeDraft) q = q.eq("status", "published");
     const { data } = await q.maybeSingle();
@@ -545,14 +553,17 @@ function mapBlogPost(r: Record<string, unknown>): BlogPost {
 export async function listBlogPosts(onlyPublished = false): Promise<BlogPost[]> {
   const now = new Date().toISOString();
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
-    // Promote scheduled posts whose scheduled_for <= now
-    await sb
-      .from("blog_posts")
-      .update({ status: "published", published_at: now })
-      .eq("status", "scheduled")
-      .lte("scheduled_for", now);
-
+    if (!onlyPublished) {
+      const sbAdmin = getSupabaseServiceClient()!;
+      await sbAdmin
+        .from("blog_posts")
+        .update({ status: "published", published_at: now })
+        .eq("status", "scheduled")
+        .lte("scheduled_for", now);
+    }
+    const sb = onlyPublished
+      ? getSupabasePublicClient() || getSupabaseServiceClient()!
+      : getSupabaseServiceClient()!;
     let q = sb.from("blog_posts").select("*").order("created_at", { ascending: false });
     if (onlyPublished) q = q.eq("status", "published");
     const { data } = await q;
@@ -576,9 +587,11 @@ export async function getBlogPostBySlug(
   slug: string,
   includeDraft = false
 ): Promise<BlogPost | null> {
-  await listBlogPosts(false); // ensures due scheduled posts publish
+  if (includeDraft) await listBlogPosts(false);
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = !includeDraft
+      ? getSupabasePublicClient() || getSupabaseServiceClient()!
+      : getSupabaseServiceClient()!;
     let q = sb.from("blog_posts").select("*").eq("slug", slug);
     if (!includeDraft) q = q.eq("status", "published");
     const { data } = await q.maybeSingle();
@@ -1000,7 +1013,8 @@ export async function listSeoPages(): Promise<SeoPage[]> {
 
 export async function getSeoPage(pagePath: string): Promise<SeoPage | null> {
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
+    const { data } = await sb
       .from("seo_pages")
       .select("*")
       .eq("path", pagePath)
