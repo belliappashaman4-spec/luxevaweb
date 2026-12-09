@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* LuxevaCare Logo-Derived Palette — Royal Navy (#1F598E) & Heritage Crimson (#A82328) */
+  --color-ivory: #F7F8FA;
+  --color-ivory-deep: #EDF2F7;
+  --color-stone-warm: #DCE5F0;
+  --color-charcoal: #163A5F;
+  --color-obsidian: #0F2744;
+  --color-muted: #4A607A;
+  --color-bronze: #A82328;
+  --color-bronze-dark: #82191E;
+  --color-bronze-light: #E47D82;
+  --color-brand-navy: #1F598E;
+  --color-brand-crimson: #A82328;
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  --bg-ivory: #F7F8FA;
+  --bg-stone: #EDF2F7;
+  --ink-charcoal: #163A5F;
+  --ink-muted: #4A607A;
+  --accent-bronze: #A82328;
+  --accent-navy: #1F598E;
+  --hairline: rgba(22, 58, 95, 0.14);
+}
+
+html {
+  background-color: var(--bg-ivory);
+  color: var(--ink-charcoal);
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--ink-charcoal);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: rgba(168, 35, 40, 0.16);
+  color: #163A5F;
+}
+
+/* Editorial typography utilities */
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #A82328;
+}
+
+.hairline-t {
+  border-top: 1px solid rgba(22, 58, 95, 0.14);
+}
+
+.hairline-b {
+  border-bottom: 1px solid rgba(22, 58, 95, 0.14);
+}
+
+.hairline {
+  border: 1px solid rgba(22, 58, 95, 0.14);
+}
+
+/* Slow cinematic hero drift */
+@keyframes slowKenBurns {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-0.8%, -0.6%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: slowKenBurns 22s ease-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #EDF2F7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(31, 89, 142, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A82328;
+}
