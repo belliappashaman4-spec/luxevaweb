@@ -9,7 +9,7 @@ import {
   recordAuditLog,
   updateMediaAsset,
 } from "@/lib/db";
-import { getSupabaseServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { getSupabaseDbClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getClientIp, sanitizeText, validateUploadFile } from "@/lib/security";
 
 export async function GET(request: Request) {
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     let publicUrl = "";
 
     if (isSupabaseConfigured()) {
-      const sb = getSupabaseServiceClient()!;
+      const sb = (await getSupabaseDbClient())!;
       const storagePath = `${folder}/${validation.safeExt}`;
       const { error } = await sb.storage.from("luxevacare-media").upload(storagePath, bytes, {
         contentType: file.type,

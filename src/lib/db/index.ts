@@ -1,8 +1,8 @@
 import crypto from "crypto";
 import { getSqliteDb } from "./sqlite";
 import {
+  getSupabaseDbClient,
   getSupabasePublicClient,
-  getSupabaseServiceClient,
   isSupabaseConfigured,
 } from "../supabase/server";
 import { DEFAULT_SITE_CONTENT, DEFAULT_SITE_SETTINGS } from "../seed-data";
@@ -71,7 +71,7 @@ function toPlain<T>(val: T): T {
 // ============================================================================
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || (await getSupabaseDbClient())!;
     const { data } = await sb.from("site_settings").select("*").eq("id", "default").maybeSingle();
     if (data) return data as SiteSettings;
     return DEFAULT_SITE_SETTINGS;
@@ -93,7 +93,7 @@ export async function updateSiteSettings(patch: Partial<SiteSettings>): Promise<
   };
 
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     await sb.from("site_settings").upsert(next);
     return next;
   }
@@ -134,7 +134,7 @@ export async function updateSiteSettings(patch: Partial<SiteSettings>): Promise<
 export async function getSiteContent(): Promise<SiteContentBundle> {
   const merged: Record<string, unknown> = { ...DEFAULT_SITE_CONTENT };
   if (isSupabaseConfigured()) {
-    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || (await getSupabaseDbClient())!;
     const { data } = await sb.from("site_content").select("section_key, content_json");
     if (data) {
       for (const row of data) {
@@ -162,7 +162,7 @@ export async function updateSiteContentSection(
 ): Promise<void> {
   const now = new Date().toISOString();
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     await sb.from("site_content").upsert({
       section_key: sectionKey,
       content_json: value,
@@ -213,7 +213,7 @@ function mapService(r: Record<string, unknown>): ServiceItem {
 
 export async function listServices(onlyAvailable = false): Promise<ServiceItem[]> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || (await getSupabaseDbClient())!;
     let q = sb.from("services").select("*").order("sort_order", { ascending: true });
     if (onlyAvailable) q = q.eq("is_available", true);
     const { data } = await q;
@@ -228,7 +228,7 @@ export async function listServices(onlyAvailable = false): Promise<ServiceItem[]
 
 export async function getServiceBySlug(slug: string): Promise<ServiceItem | null> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || (await getSupabaseDbClient())!;
     const { data } = await sb.from("services").select("*").eq("slug", slug).maybeSingle();
     return data ? mapService(data as Record<string, unknown>) : null;
   }
@@ -271,7 +271,7 @@ export async function upsertService(
   };
 
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     await sb.from("services").upsert(item);
     return item;
   }
@@ -321,7 +321,7 @@ export async function upsertService(
 
 export async function deleteService(id: string): Promise<void> {
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("services").delete().eq("id", id);
+    await (await getSupabaseDbClient())!.from("services").delete().eq("id", id);
     return;
   }
   getSqliteDb().prepare("DELETE FROM services WHERE id = ?").run(id);
@@ -370,8 +370,8 @@ export async function listProjects(opts?: {
 }): Promise<ProjectItem[]> {
   if (isSupabaseConfigured()) {
     const sb = opts?.onlyPublished
-      ? getSupabasePublicClient() || getSupabaseServiceClient()!
-      : getSupabaseServiceClient()!;
+      ? getSupabasePublicClient() || (await getSupabaseDbClient())!
+      : (await getSupabaseDbClient())!;
     let q = sb.from("projects").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
     if (opts?.onlyPublished) q = q.eq("status", "published");
     if (opts?.featuredOnly) q = q.eq("is_featured", true);
@@ -406,8 +406,8 @@ export async function getProjectBySlug(
 ): Promise<ProjectItem | null> {
   if (isSupabaseConfigured()) {
     const sb = !includeDraft
-      ? getSupabasePublicClient() || getSupabaseServiceClient()!
-      : getSupabaseServiceClient()!;
+      ? getSupabasePublicClient() || (await getSupabaseDbClient())!
+      : (await getSupabaseDbClient())!;
     let q = sb.from("projects").select("*").eq("slug", slug);
     if (!includeDraft) q = q.eq("status", "published");
     const { data } = await q.maybeSingle();
@@ -458,7 +458,7 @@ export async function upsertProject(
   };
 
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("projects").upsert(item);
+    await (await getSupabaseDbClient())!.from("projects").upsert(item);
     return item;
   }
 
@@ -515,7 +515,7 @@ export async function upsertProject(
 
 export async function deleteProject(id: string): Promise<void> {
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("projects").delete().eq("id", id);
+    await (await getSupabaseDbClient())!.from("projects").delete().eq("id", id);
     return;
   }
   getSqliteDb().prepare("DELETE FROM projects WHERE id = ?").run(id);
@@ -554,7 +554,7 @@ export async function listBlogPosts(onlyPublished = false): Promise<BlogPost[]> 
   const now = new Date().toISOString();
   if (isSupabaseConfigured()) {
     if (!onlyPublished) {
-      const sbAdmin = getSupabaseServiceClient()!;
+      const sbAdmin = (await getSupabaseDbClient())!;
       await sbAdmin
         .from("blog_posts")
         .update({ status: "published", published_at: now })
@@ -562,8 +562,8 @@ export async function listBlogPosts(onlyPublished = false): Promise<BlogPost[]> 
         .lte("scheduled_for", now);
     }
     const sb = onlyPublished
-      ? getSupabasePublicClient() || getSupabaseServiceClient()!
-      : getSupabaseServiceClient()!;
+      ? getSupabasePublicClient() || (await getSupabaseDbClient())!
+      : (await getSupabaseDbClient())!;
     let q = sb.from("blog_posts").select("*").order("created_at", { ascending: false });
     if (onlyPublished) q = q.eq("status", "published");
     const { data } = await q;
@@ -590,8 +590,8 @@ export async function getBlogPostBySlug(
   if (includeDraft) await listBlogPosts(false);
   if (isSupabaseConfigured()) {
     const sb = !includeDraft
-      ? getSupabasePublicClient() || getSupabaseServiceClient()!
-      : getSupabaseServiceClient()!;
+      ? getSupabasePublicClient() || (await getSupabaseDbClient())!
+      : (await getSupabaseDbClient())!;
     let q = sb.from("blog_posts").select("*").eq("slug", slug);
     if (!includeDraft) q = q.eq("status", "published");
     const { data } = await q.maybeSingle();
@@ -641,7 +641,7 @@ export async function upsertBlogPost(
   };
 
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("blog_posts").upsert(item);
+    await (await getSupabaseDbClient())!.from("blog_posts").upsert(item);
     return item;
   }
 
@@ -689,7 +689,7 @@ export async function upsertBlogPost(
 
 export async function deleteBlogPost(id: string): Promise<void> {
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("blog_posts").delete().eq("id", id);
+    await (await getSupabaseDbClient())!.from("blog_posts").delete().eq("id", id);
     return;
   }
   getSqliteDb().prepare("DELETE FROM blog_posts WHERE id = ?").run(id);
@@ -728,7 +728,7 @@ export async function listEnquiries(filters?: {
 }): Promise<Enquiry[]> {
   let items: Enquiry[];
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("enquiries")
       .select("*")
       .order("created_at", { ascending: false });
@@ -787,7 +787,7 @@ export async function createEnquiry(input: {
   };
 
   if (isSupabaseConfigured()) {
-    const { error } = await getSupabaseServiceClient()!.from("enquiries").insert(item);
+    const { error } = await (await getSupabaseDbClient())!.from("enquiries").insert(item);
     if (error) {
       const pub = getSupabasePublicClient();
       if (pub) await pub.from("enquiries").insert(item);
@@ -878,7 +878,7 @@ export async function updateEnquiry(
   };
 
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("enquiries")
       .update({
         status: updated.status,
@@ -911,7 +911,7 @@ export async function updateEnquiry(
 // ============================================================================
 export async function listMediaAssets(folder?: string): Promise<MediaAsset[]> {
   if (isSupabaseConfigured()) {
-    let q = getSupabaseServiceClient()!
+    let q = (await getSupabaseDbClient())!
       .from("media_assets")
       .select("*")
       .order("created_at", { ascending: false });
@@ -934,7 +934,7 @@ export async function createMediaAsset(input: Omit<MediaAsset, "id" | "created_a
     created_at: new Date().toISOString(),
   };
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("media_assets").insert(asset);
+    await (await getSupabaseDbClient())!.from("media_assets").insert(asset);
     return asset;
   }
   getSqliteDb()
@@ -962,7 +962,7 @@ export async function updateMediaAsset(
   patch: Partial<Pick<MediaAsset, "alt_text" | "caption" | "folder" | "url" | "file_name">>
 ): Promise<void> {
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("media_assets").update(patch).eq("id", id);
+    await (await getSupabaseDbClient())!.from("media_assets").update(patch).eq("id", id);
     return;
   }
   const db = getSqliteDb();
@@ -982,7 +982,7 @@ export async function updateMediaAsset(
 
 export async function deleteMediaAsset(id: string): Promise<void> {
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("media_assets").delete().eq("id", id);
+    await (await getSupabaseDbClient())!.from("media_assets").delete().eq("id", id);
     return;
   }
   getSqliteDb().prepare("DELETE FROM media_assets WHERE id = ?").run(id);
@@ -1008,7 +1008,7 @@ function mapSeoPage(r: Record<string, unknown>): SeoPage {
 
 export async function listSeoPages(): Promise<SeoPage[]> {
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!.from("seo_pages").select("*").order("path");
+    const { data } = await (await getSupabaseDbClient())!.from("seo_pages").select("*").order("path");
     return (data || []).map((r) => mapSeoPage(r as Record<string, unknown>));
   }
   const rows = getSqliteDb().prepare("SELECT * FROM seo_pages ORDER BY path ASC").all();
@@ -1017,7 +1017,7 @@ export async function listSeoPages(): Promise<SeoPage[]> {
 
 export async function getSeoPage(pagePath: string): Promise<SeoPage | null> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabasePublicClient() || getSupabaseServiceClient()!;
+    const sb = getSupabasePublicClient() || (await getSupabaseDbClient())!;
     const { data } = await sb
       .from("seo_pages")
       .select("*")
@@ -1035,7 +1035,7 @@ export async function upsertSeoPage(page: Omit<SeoPage, "updated_at">): Promise<
   const now = new Date().toISOString();
   const next: SeoPage = { ...page, updated_at: now };
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("seo_pages").upsert(next);
+    await (await getSupabaseDbClient())!.from("seo_pages").upsert(next);
     return next;
   }
   getSqliteDb()
@@ -1083,7 +1083,7 @@ function mapUser(r: Record<string, unknown>): UserProfile {
 
 export async function listUsers(roleFilter?: UserRole): Promise<UserProfile[]> {
   if (isSupabaseConfigured()) {
-    let q = getSupabaseServiceClient()!.from("user_profiles").select("*").order("created_at", { ascending: false });
+    let q = (await getSupabaseDbClient())!.from("user_profiles").select("*").order("created_at", { ascending: false });
     if (roleFilter) q = q.eq("role", roleFilter);
     const { data } = await q;
     return (data || []).map((r) => mapUser(r as Record<string, unknown>));
@@ -1100,7 +1100,7 @@ export async function getUserByEmail(
 ): Promise<(UserProfile & { password_hash?: string }) | null> {
   const normalized = email.trim().toLowerCase();
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("user_profiles")
       .select("*")
       .eq("email", normalized)
@@ -1116,7 +1116,7 @@ export async function getUserByEmail(
 
 export async function getUserById(id: string): Promise<UserProfile | null> {
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("user_profiles")
       .select("*")
       .eq("id", id)
@@ -1142,7 +1142,7 @@ export async function createUserAccount(input: {
   const id = crypto.randomUUID();
 
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     const { data: authData, error } = await sb.auth.admin.createUser({
       email: normalizedEmail,
       password: input.password,
@@ -1195,7 +1195,7 @@ export async function updateUserAccount(
   const now = new Date().toISOString();
 
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     await sb
       .from("user_profiles")
       .update({
@@ -1255,7 +1255,7 @@ export async function recordAuditLog(entry: {
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("audit_logs").insert({
+    await (await getSupabaseDbClient())!.from("audit_logs").insert({
       id,
       actor_id: entry.actor_id,
       actor_email: entry.actor_email,
@@ -1288,7 +1288,7 @@ export async function recordAuditLog(entry: {
 
 export async function listAuditLogs(limit = 60): Promise<AuditLog[]> {
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("audit_logs")
       .select("*")
       .order("created_at", { ascending: false })
@@ -1327,7 +1327,7 @@ export async function createAdminNotification(input: {
     created_at: new Date().toISOString(),
   };
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("admin_notifications").insert(item);
+    await (await getSupabaseDbClient())!.from("admin_notifications").insert(item);
     return;
   }
   getSqliteDb()
@@ -1339,7 +1339,7 @@ export async function createAdminNotification(input: {
 
 export async function listAdminNotifications(limit = 25): Promise<AdminNotification[]> {
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("admin_notifications")
       .select("*")
       .order("created_at", { ascending: false })
@@ -1362,7 +1362,7 @@ export async function listAdminNotifications(limit = 25): Promise<AdminNotificat
 
 export async function markNotificationsRead(): Promise<void> {
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("admin_notifications").update({ is_read: true }).eq("is_read", false);
+    await (await getSupabaseDbClient())!.from("admin_notifications").update({ is_read: true }).eq("is_read", false);
     return;
   }
   getSqliteDb().prepare("UPDATE admin_notifications SET is_read = 1 WHERE is_read = 0").run();
@@ -1373,7 +1373,7 @@ export async function markNotificationsRead(): Promise<void> {
 // ============================================================================
 export async function listClientProjects(clientId?: string): Promise<ClientProject[]> {
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     let q = sb.from("client_projects").select("*, user_profiles(full_name, email)").order("created_at", { ascending: false });
     if (clientId) q = q.eq("client_id", clientId);
     const { data } = await q;
@@ -1418,7 +1418,7 @@ export async function getClientProjectBundle(
   if (!project) return null;
 
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     const [ms, docs, mats, upds, msgs, apps] = await Promise.all([
       sb.from("client_milestones").select("*").eq("client_project_id", projectId).order("sort_order"),
       sb.from("client_documents").select("*").eq("client_project_id", projectId).order("created_at", { ascending: false }),
@@ -1493,7 +1493,7 @@ export async function createClientProject(input: {
   };
 
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("client_projects").insert(item);
+    await (await getSupabaseDbClient())!.from("client_projects").insert(item);
   } else {
     getSqliteDb()
       .prepare(`
@@ -1534,7 +1534,7 @@ export async function addClientMessage(input: {
     created_at: new Date().toISOString(),
   };
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("client_messages").insert(item);
+    await (await getSupabaseDbClient())!.from("client_messages").insert(item);
   } else {
     getSqliteDb()
       .prepare(
@@ -1569,7 +1569,7 @@ export async function respondClientApproval(
 ): Promise<void> {
   const now = new Date().toISOString();
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("client_approvals")
       .update({ status, client_comment: comment, responded_at: now })
       .eq("id", approvalId)
@@ -1596,7 +1596,7 @@ export async function respondClientMaterial(
 ): Promise<void> {
   const now = new Date().toISOString();
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("client_materials")
       .update({ status, updated_at: now })
       .eq("id", materialId)
@@ -1617,7 +1617,7 @@ export async function addClientProjectUpdate(input: {
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("client_updates")
       .insert({ id, ...input, created_at: now });
     return;
@@ -1639,7 +1639,7 @@ export async function addClientProjectDocument(input: {
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("client_documents")
       .insert({ id, ...input, created_at: now });
     return;
@@ -1658,7 +1658,7 @@ export async function updateClientProjectProgress(
 ): Promise<void> {
   const now = new Date().toISOString();
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("client_projects")
       .update({ status, progress_percent: progressPercent, updated_at: now })
       .eq("id", projectId);
@@ -1690,7 +1690,7 @@ export async function getOrCreateChatSession(sessionToken?: string): Promise<Cha
   };
 
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("chat_sessions").insert(session);
+    await (await getSupabaseDbClient())!.from("chat_sessions").insert(session);
   } else {
     getSqliteDb()
       .prepare(
@@ -1703,7 +1703,7 @@ export async function getOrCreateChatSession(sessionToken?: string): Promise<Cha
 
 export async function getChatSessionByToken(token: string): Promise<ChatSession | null> {
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("chat_sessions")
       .select("*")
       .eq("session_token", token)
@@ -1727,7 +1727,7 @@ export async function getChatSessionByToken(token: string): Promise<ChatSession 
 
 export async function updateChatSessionConsent(sessionId: string, consent: boolean): Promise<void> {
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("chat_sessions")
       .update({ consent_given: consent })
       .eq("id", sessionId);
@@ -1740,7 +1740,7 @@ export async function updateChatSessionConsent(sessionId: string, consent: boole
 
 export async function listChatMessages(sessionId: string): Promise<ChatMessage[]> {
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("chat_messages")
       .select("*")
       .eq("session_id", sessionId)
@@ -1768,7 +1768,7 @@ export async function addChatMessage(
     created_at: now,
   };
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     await sb.from("chat_messages").insert(msg);
     await sb.from("chat_sessions").update({ last_message_at: now }).eq("id", sessionId);
   } else {
@@ -1807,7 +1807,7 @@ function mapChatLead(r: Record<string, unknown>): ChatLead {
 
 export async function getChatLeadBySession(sessionId: string): Promise<ChatLead | null> {
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("chat_leads")
       .select("*")
       .eq("session_id", sessionId)
@@ -1877,7 +1877,7 @@ export async function upsertChatLead(
   const isNewlyCapturedContact = !hadContactBefore && hasContactNow;
 
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     if (existing) {
       await sb.from("chat_leads").update(merged).eq("id", merged.id);
     } else {
@@ -1953,7 +1953,7 @@ export async function upsertChatLead(
 export async function listChatLeads(): Promise<ChatLead[]> {
   let leads: ChatLead[];
   if (isSupabaseConfigured()) {
-    const { data } = await getSupabaseServiceClient()!
+    const { data } = await (await getSupabaseDbClient())!
       .from("chat_leads")
       .select("*")
       .order("updated_at", { ascending: false });
@@ -1990,7 +1990,7 @@ export async function updateChatLead(
   const now = new Date().toISOString();
 
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("chat_leads")
       .update({
         lead_status: patch.lead_status ?? existing.lead_status,
@@ -2039,7 +2039,7 @@ export async function convertChatLeadToEnquiry(leadId: string): Promise<Enquiry 
   });
 
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!
+    await (await getSupabaseDbClient())!
       .from("chat_leads")
       .update({
         converted_enquiry_id: enquiry.id,
@@ -2063,7 +2063,7 @@ export async function getChatbotAnalytics(): Promise<ChatbotAnalytics> {
   let leads: ChatLead[] = [];
 
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseServiceClient()!;
+    const sb = (await getSupabaseDbClient())!;
     const [sRes, lRes] = await Promise.all([
       sb.from("chat_sessions").select("*"),
       sb.from("chat_leads").select("*"),
@@ -2160,7 +2160,7 @@ export async function createDataDeletionRequest(input: {
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("data_deletion_requests").insert({
+    await (await getSupabaseDbClient())!.from("data_deletion_requests").insert({
       id,
       email: input.email,
       phone: input.phone,

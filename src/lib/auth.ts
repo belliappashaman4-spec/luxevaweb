@@ -53,7 +53,26 @@ export async function loginWithEmailPassword(
     if (error || !data.user) {
       return { ok: false, error: "Invalid email or password." };
     }
-    const profile = await getUserByEmail(normalized);
+    const { data: profileRow } = await sb
+      .from("user_profiles")
+      .select("*")
+      .eq("email", normalized)
+      .maybeSingle();
+    const profile: UserProfile | null = profileRow
+      ? {
+          id: String(profileRow.id),
+          email: String(profileRow.email),
+          full_name: String(profileRow.full_name || ""),
+          role: profileRow.role as UserRole,
+          phone: String(profileRow.phone || ""),
+          title: String(profileRow.title || ""),
+          bio: String(profileRow.bio || ""),
+          avatar_url: String(profileRow.avatar_url || ""),
+          is_active: Boolean(profileRow.is_active),
+          created_at: String(profileRow.created_at || ""),
+          updated_at: String(profileRow.updated_at || ""),
+        }
+      : await getUserByEmail(normalized);
     if (!profile || !profile.is_active) {
       await sb.auth.signOut();
       return { ok: false, error: "Account is inactive or not authorized." };
