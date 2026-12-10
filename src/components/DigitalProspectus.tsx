@@ -16,8 +16,8 @@ import {
   X,
 } from "lucide-react";
 
-const PROSPECTUS_PDF = "/downloads/LuxevaCare-Digital-Prospectus-2026.pdf";
-const PROSPECTUS_FILENAME = "LuxevaCare-Digital-Prospectus-2026.pdf";
+const PROSPECTUS_PDF = "/downloads/LuxevaCare-Digital-Prospectus.pdf";
+const PROSPECTUS_FILENAME = "LuxevaCare-Digital-Prospectus.pdf";
 
 export function openProspectusModal() {
   if (typeof window !== "undefined") {
@@ -57,7 +57,7 @@ function ProspectusLeadForm({
   } | null>(null);
 
   const waHref = `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-    `Hello LuxevaCare, I just downloaded your 2026 Digital Prospectus (${city}) and would love to discuss my home interiors.`
+    `Hello LuxevaCare, I just downloaded your Digital Prospectus (${city}) and would love to discuss my home interiors.`
   )}`;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -122,8 +122,8 @@ function ProspectusLeadForm({
           Your Digital Prospectus Is Downloading
         </h3>
         <p className={`mt-2 text-xs leading-relaxed ${dark ? "text-ivory/75" : "text-muted"}`}>
-          Thank you, <strong>{name}</strong>. Your 2026 LuxevaCare Lookbook &amp; Official Pricing
-          Prospectus (PDF) has started downloading automatically.
+          Thank you, <strong>{name}</strong>. Your 17-page LuxevaCare Digital Prospectus &amp;
+          Portfolio Lookbook (PDF) has started downloading automatically.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <a
@@ -282,7 +282,7 @@ function ProspectusLeadForm({
         }`}
       >
         <ShieldCheck className="h-3.5 w-3.5 text-bronze-light" />
-        Instant 6-Page PDF · Portfolio Lookbook, Material Guide &amp; Official Pricing
+        Instant 17-Page PDF · Kitchens, Wardrobes, Bedrooms, Pooja Units, Living &amp; More
       </p>
     </form>
   );
@@ -311,7 +311,7 @@ export function DigitalProspectusSection({
                 <div className="relative aspect-[720/1018] w-full">
                   <Image
                     src="/images/prospectus-cover.jpg"
-                    alt="LuxevaCare 2026 Digital Prospectus & Lookbook Cover"
+                    alt="LuxevaCare Official Digital Prospectus Cover"
                     fill
                     quality={95}
                     sizes="(max-width: 768px) 80vw, 340px"
@@ -320,7 +320,7 @@ export function DigitalProspectusSection({
                 </div>
               </div>
               <span className="absolute -bottom-3 -right-3 bg-bronze px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-ivory shadow-md">
-                2026 PDF · 6 Pages
+                Official PDF · 17 Pages
               </span>
             </div>
           </div>
@@ -332,19 +332,20 @@ export function DigitalProspectusSection({
               Complimentary Digital Prospectus
             </p>
             <h2 className="font-editorial mt-3 text-[clamp(2.1rem,3.8vw,3.4rem)] font-light leading-[1.08] text-ivory">
-              Download the LuxevaCare 2026 Digital Prospectus &amp; Pricing Guide.
+              Download the LuxevaCare Official Digital Prospectus.
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory/75">
-              Explore our completed Bengaluru residences, modular kitchen specifications, 5-stage
-              execution timeline, transparent 1 BHK – Villa pricing across Bengaluru &amp; Delhi NCR,
-              and Founder Anuj Yadav&apos;s leadership ethos in one beautifully crafted PDF.
+              Explore 17 curated pages covering our company philosophy, Founder Anuj Yadav&apos;s
+              vision, and 9 bespoke interior collections — Modular Kitchens, Wardrobes, Master
+              Bedrooms, Temple Units, Wallpapers, TV Units, Feature Walls, Crockery Units, and
+              Turnkey Living across Bengaluru &amp; Delhi NCR.
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-3 text-xs text-ivory/80 sm:grid-cols-3">
               {[
-                "Signature Project Lookbook",
-                "1 BHK – Villa Official Pricing",
-                "Materials & 10-Yr Warranty",
+                "17-Page Curated Portfolio",
+                "9 Interior Design Categories",
+                "Bengaluru & Delhi NCR Execution",
               ].map((badge) => (
                 <div
                   key={badge}
@@ -422,12 +423,12 @@ export function DigitalProspectusModal({
             <div className="hidden flex-col justify-between bg-obsidian p-7 text-ivory md:col-span-5 md:flex">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.24em] text-bronze-light">
-                  2026 Digital Prospectus
+                  Official Digital Prospectus · 17 Pages
                 </p>
                 <div className="relative mt-4 aspect-[720/1018] w-full overflow-hidden border border-ivory/20 shadow-lg">
                   <Image
                     src="/images/prospectus-cover.jpg"
-                    alt="LuxevaCare 2026 Digital Prospectus Cover"
+                    alt="LuxevaCare Official Digital Prospectus Cover"
                     fill
                     sizes="280px"
                     className="object-cover"
@@ -435,8 +436,8 @@ export function DigitalProspectusModal({
                 </div>
               </div>
               <p className="mt-4 text-[11px] leading-relaxed text-ivory/70">
-                Includes completed projects, official Bengaluru &amp; Delhi NCR pricing, and
-                Experience Centre details.
+                Includes 9 bespoke interior collections (Kitchens, Wardrobes, Bedrooms, Pooja Units,
+                Wallpapers, TV &amp; Crockery Units) and Founder profile.
               </p>
             </div>
 
@@ -451,7 +452,7 @@ export function DigitalProspectusModal({
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-muted">
                 Enter your name, email ID, and phone number below to unlock instant access to our
-                2026 Digital Prospectus PDF.
+                17-page LuxevaCare Digital Prospectus PDF.
               </p>
 
               <div className="mt-6">

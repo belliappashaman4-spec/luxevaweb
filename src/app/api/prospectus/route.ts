@@ -12,8 +12,8 @@ const prospectusSchema = z.object({
   website_url: z.string().optional().default(""),
 });
 
-const PROSPECTUS_URL = "/downloads/LuxevaCare-Digital-Prospectus-2026.pdf";
-const PROSPECTUS_FILE = "LuxevaCare-Digital-Prospectus-2026.pdf";
+const PROSPECTUS_URL = "/downloads/LuxevaCare-Digital-Prospectus.pdf";
+const PROSPECTUS_FILE = "LuxevaCare-Digital-Prospectus.pdf";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
         project_type: "Digital Prospectus Download",
         location: cleanCity,
         estimated_budget: "Prospectus Lead",
-        message: `Customer downloaded the 2026 LuxevaCare Digital Prospectus PDF (${PROSPECTUS_FILE}). Region: ${cleanCity}.`,
+        message: `Customer downloaded the official 17-page LuxevaCare Digital Prospectus PDF (${PROSPECTUS_FILE}). Region: ${cleanCity}.`,
         source: "digital_prospectus",
       });
 
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         projectType: "Digital Prospectus Download",
         location: cleanCity,
         budget: "Prospectus Lead",
-        summary: `Downloaded LuxevaCare Digital Prospectus PDF (2026 Edition) — Region: ${cleanCity}.`,
+        summary: `Downloaded LuxevaCare Official Digital Prospectus PDF (17 Pages) — Region: ${cleanCity}.`,
       });
     } catch (dbErr) {
       console.error("[Prospectus API] Non-fatal lead save error:", dbErr);
