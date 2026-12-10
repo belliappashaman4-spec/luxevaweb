@@ -61,8 +61,6 @@ export function getSupabaseServiceClient(): SupabaseClient | null {
 
 export async function getSupabaseDbClient(): Promise<SupabaseClient | null> {
   if (!isSupabaseConfigured()) return null;
-  const service = getSupabaseServiceClient();
-  if (service) return service;
   try {
     const authClient = await getSupabaseServerAuthClient();
     if (authClient) return authClient;
