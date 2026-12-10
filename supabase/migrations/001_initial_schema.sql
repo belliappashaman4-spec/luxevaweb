@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   logo_url TEXT NOT NULL DEFAULT '/images/luxevacare-logo.png',
   favicon_url TEXT NOT NULL DEFAULT '/images/luxevacare-logo.png',
   phone TEXT NOT NULL DEFAULT '+91 80 0000 0000',
-  email TEXT NOT NULL DEFAULT 'studio@luxevacare.com',
+  email TEXT NOT NULL DEFAULT 'luxevacareinteriors@gmail.com',
   whatsapp_number TEXT NOT NULL DEFAULT '918000000000',
   address TEXT NOT NULL DEFAULT 'Indiranagar, Bengaluru, Karnataka 560038 (Studio address placeholder — update in Admin Settings)',
   city TEXT NOT NULL DEFAULT 'Bengaluru',

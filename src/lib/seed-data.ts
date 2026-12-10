@@ -14,7 +14,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   logo_url: "/images/luxevacare-logo.png",
   favicon_url: "/images/luxevacare-logo.png",
   phone: "+91 89015 83221",
-  email: "studio@luxevacare.com",
+  email: "luxevacareinteriors@gmail.com",
   whatsapp_number: "918901583221",
   address: "2, Thirupalya Main Rd, Neotown, Hebbagodi, Bengaluru, Karnataka 560100",
   city: "Bengaluru",
