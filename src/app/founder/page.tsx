@@ -16,6 +16,7 @@ import { getSiteSettings } from "@/lib/db";
 import { absoluteUrl, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageTransition } from "@/components/MotionPrimitives";
+import { ProspectusTriggerButton } from "@/components/DigitalProspectus";
 
 export const dynamic = "force-dynamic";
 
@@ -284,18 +285,16 @@ export default async function FounderPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+              <ProspectusTriggerButton
+                label="Download Prospectus"
+                variant="primary"
+              />
               <Link
                 href="/projects"
                 className="inline-flex items-center gap-2 bg-brand-navy px-6 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory hover:bg-bronze"
               >
                 Explore Portfolio
                 <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/cost-calculator"
-                className="inline-flex items-center gap-2 border border-charcoal/25 px-6 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal hover:border-bronze hover:text-bronze"
-              >
-                Cost Estimator
               </Link>
             </div>
           </div>

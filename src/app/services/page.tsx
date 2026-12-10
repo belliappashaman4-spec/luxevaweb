@@ -7,6 +7,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageTransition } from "@/components/MotionPrimitives";
 import { TurnkeyPackagesSection } from "@/components/StudioPlatformSections";
+import { ProspectusTriggerButton } from "@/components/DigitalProspectus";
 
 export const dynamic = "force-dynamic";
 
@@ -121,13 +122,19 @@ export default async function ServicesPage() {
                 tailored scope recommendation and transparent quotation.
               </p>
             </div>
-            <Link
-              href="/contact"
-              className="inline-flex shrink-0 items-center gap-3 bg-charcoal px-7 py-4 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-bronze"
-            >
-              Request Consultation
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <ProspectusTriggerButton
+                label="Download Digital Prospectus"
+                variant="outline"
+              />
+              <Link
+                href="/contact"
+                className="inline-flex shrink-0 items-center gap-3 bg-charcoal px-7 py-4 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-bronze"
+              >
+                Request Consultation
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </section>
       </div>

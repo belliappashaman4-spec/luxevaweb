@@ -15,6 +15,7 @@ import {
 } from "./MotionPrimitives";
 import { InteriorCostCalculator } from "./InteriorCostCalculator";
 import { openQuoteModal } from "./BookConsultationModal";
+import { DigitalProspectusSection, openProspectusModal } from "./DigitalProspectus";
 import {
   ComparisonMatrixSection,
   ExperienceCentreSection,
@@ -329,6 +330,13 @@ export function HomeShowcase({
                   >
                     Calculate Cost →
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => openProspectusModal()}
+                    className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory/85 underline-offset-4 hover:text-bronze-light hover:underline"
+                  >
+                    Download Prospectus ↓
+                  </button>
                 </div>
               </FadeReveal>
             </div>
@@ -548,11 +556,16 @@ export function HomeShowcase({
       </section>
 
       {/* =====================================================================
-          3C. TRANSPARENT BENGALURU TURNKEY PACKAGES (2 BHK / 3 BHK / 4 BHK)
+          3C. TRANSPARENT BENGALURU & DELHI NCR TURNKEY PACKAGES
       ===================================================================== */}
       <div className="border-t border-charcoal/10 bg-ivory">
         <TurnkeyPackagesSection />
       </div>
+
+      {/* =====================================================================
+          3C-2. DIGITAL PROSPECTUS DOWNLOAD (GATED BY NAME, EMAIL & PHONE)
+      ===================================================================== */}
+      <DigitalProspectusSection whatsappNumber={settings.whatsapp_number} />
 
       {/* =====================================================================
           3D. INTERACTIVE MODULAR KITCHEN SHAPE & FINISH CONFIGURATOR

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import type { FooterContent, ServiceItem, SiteSettings } from "@/lib/types";
+import { ProspectusTriggerButton } from "@/components/DigitalProspectus";
 
 export function SiteFooter({
   settings,
@@ -83,6 +84,7 @@ export function SiteFooter({
               <li><Link href="/projects" className="hover:text-ivory">Portfolio</Link></li>
               <li><Link href="/services" className="hover:text-ivory">All Services</Link></li>
               <li><Link href="/cost-calculator" className="hover:text-ivory">Cost Estimator</Link></li>
+              <li><ProspectusTriggerButton label="Digital Prospectus (PDF)" variant="link" /></li>
               <li><Link href="/founder" className="hover:text-ivory">Founder &amp; Leadership</Link></li>
               <li><Link href="/about" className="hover:text-ivory">About LuxevaCare</Link></li>
               <li><Link href="/journal" className="hover:text-ivory">Design Journal</Link></li>

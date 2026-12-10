@@ -787,7 +787,11 @@ export async function createEnquiry(input: {
   };
 
   if (isSupabaseConfigured()) {
-    await getSupabaseServiceClient()!.from("enquiries").insert(item);
+    const { error } = await getSupabaseServiceClient()!.from("enquiries").insert(item);
+    if (error) {
+      const pub = getSupabasePublicClient();
+      if (pub) await pub.from("enquiries").insert(item);
+    }
   } else {
     getSqliteDb()
       .prepare(`

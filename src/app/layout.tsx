@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AiConciergeWidget } from "@/components/AiConciergeWidget";
 import { BookConsultationModal } from "@/components/BookConsultationModal";
+import { DigitalProspectusModal } from "@/components/DigitalProspectus";
 import { MobileActionBar } from "@/components/MobileActionBar";
 
 const cormorant = Cormorant_Garamond({
@@ -99,6 +100,7 @@ export default async function RootLayout({
             whatsappNumber={settings.whatsapp_number}
             address={settings.address}
           />
+          <DigitalProspectusModal whatsappNumber={settings.whatsapp_number} />
         </SmoothScrollProvider>
       </body>
     </html>
