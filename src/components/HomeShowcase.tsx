@@ -321,10 +321,10 @@ export function HomeShowcase({
                   </Link>
                   <button
                     type="button"
-                    onClick={() => openQuoteModal("Hero Free 3D Consultation")}
+                    onClick={() => openQuoteModal("Hero Free Consultation")}
                     className="inline-flex items-center gap-2 border border-ivory/45 px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory transition-all duration-300 hover:border-bronze hover:bg-bronze"
                   >
-                    Get Free 3D Quote
+                    Get Free Consultation
                   </button>
                   <a
                     href="#cost-estimator"

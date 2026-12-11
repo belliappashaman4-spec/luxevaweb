@@ -75,7 +75,7 @@ export function BookConsultationModal({
 
   const telHref = `tel:${phone.replace(/[^+\d]/g, "")}`;
   const waHref = `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-    `Hello LuxevaCare, I would like to book a free 3D interior design consultation for ${propertyType}.`
+    `Hello LuxevaCare, I would like to book a free interior design consultation for ${propertyType}.`
   )}`;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -103,7 +103,7 @@ export function BookConsultationModal({
           message:
             mode === "experience_centre"
               ? `Requested visit to Neotown, Hebbagodi Experience Centre (${address}). Property: ${propertyType}. Possession: ${possession}.`
-              : `Booked Free 3D Design Consultation. Property: ${propertyType}. Possession timeline: ${possession}.`,
+              : `Booked Free Consultation. Property: ${propertyType}. Possession timeline: ${possession}.`,
           source: mode === "experience_centre" ? "experience_centre_modal" : "quick_quote_modal",
         }),
       });
@@ -139,7 +139,7 @@ export function BookConsultationModal({
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label="Book Free 3D Interior Design Consultation"
+            aria-label="Book Free Interior Design Consultation"
             className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden border border-charcoal/15 bg-ivory shadow-2xl sm:max-h-[90dvh]"
           >
             {/* Mobile Sticky Header Bar (Always Visible) */}
@@ -149,7 +149,7 @@ export function BookConsultationModal({
                   LuxevaCare · Bengaluru &amp; Delhi NCR
                 </p>
                 <p className="font-editorial text-lg font-light leading-tight">
-                  Book Free 3D Consultation
+                  Get Free Consultation
                 </p>
               </div>
               <button
@@ -189,7 +189,7 @@ export function BookConsultationModal({
                   </h3>
                   <ul className="mt-4 space-y-2.5 text-xs text-ivory/80 md:mt-6 md:space-y-3">
                     {[
-                      "Complimentary 3D design concepts & layout review",
+                      "Complimentary design concepts & layout review",
                       "Transparent itemized quote with Price-Lock guarantee",
                       "45-day assured handover & flat 10-year warranty",
                       "Touch & experience materials at our Neotown studio",
@@ -241,7 +241,7 @@ export function BookConsultationModal({
                   }`}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  Free 3D Quote
+                  Free Consultation
                 </button>
                 <button
                   type="button"
@@ -386,7 +386,7 @@ export function BookConsultationModal({
                       ? "Booking..."
                       : mode === "experience_centre"
                       ? "Book Free Experience Centre Visit"
-                      : "Book Free 3D Design Consultation"}
+                      : "Get Free Consultation"}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                   <p className="flex items-center justify-center gap-1.5 text-[10px] text-muted">

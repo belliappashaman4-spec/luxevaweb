@@ -183,7 +183,7 @@ export function InteriorCostCalculator({
     };
   }, [homeType, rooms, kitchenLayout, tier]);
 
-  const summaryText = `Hi LuxevaCare, I used the Interior Cost Estimator: ${homeType} (${TIER_INFO[tier].name} tier, ${kitchenLayout} kitchen, ${rooms.bedrooms} bedrooms, ${rooms.wardrobes} wardrobes). Estimated range: ${estimate.rangeText}. Please share a detailed BOQ & free 3D design consultation.`;
+  const summaryText = `Hi LuxevaCare, I used the Interior Cost Estimator: ${homeType} (${TIER_INFO[tier].name} tier, ${kitchenLayout} kitchen, ${rooms.bedrooms} bedrooms, ${rooms.wardrobes} wardrobes). Estimated range: ${estimate.rangeText}. Please share a detailed BOQ & free consultation.`;
 
   const waHref = `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
     summaryText
@@ -531,9 +531,9 @@ export function InteriorCostCalculator({
                   Estimate Unlocked & Received
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-ivory/75">
-                  Thank you, {name}. Our senior Bengaluru interior architect will share your
-                  itemized {homeType} ({TIER_INFO[tier].name}) BOQ and schedule your complimentary
-                  3D design consultation.
+                  Thank you, {name}. Our senior interior architect will share your itemized{" "}
+                  {homeType} ({TIER_INFO[tier].name}) BOQ and schedule your complimentary
+                  consultation.
                 </p>
                 <a
                   href={waHref}
@@ -548,7 +548,7 @@ export function InteriorCostCalculator({
             ) : (
               <form onSubmit={handleSubmit} className="mt-6 space-y-3">
                 <p className="text-xs font-medium text-ivory/90">
-                  Unlock detailed room-by-room BOQ & Free 3D Design Consultation:
+                  Unlock detailed room-by-room BOQ &amp; Free Consultation:
                 </p>
                 <input
                   type="text"
@@ -588,7 +588,7 @@ export function InteriorCostCalculator({
                   disabled={submitting}
                   className="flex w-full items-center justify-center gap-2.5 bg-bronze px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-bronze-dark disabled:opacity-60"
                 >
-                  {submitting ? "Preparing Your BOQ..." : "Get Free Detailed Quote & 3D Design"}
+                  {submitting ? "Preparing Your BOQ..." : "Get Free Consultation & BOQ"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </form>
