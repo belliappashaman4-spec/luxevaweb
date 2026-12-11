@@ -16,6 +16,7 @@ import {
 import { InteriorCostCalculator } from "./InteriorCostCalculator";
 import { openQuoteModal } from "./BookConsultationModal";
 import { DigitalProspectusSection, openProspectusModal } from "./DigitalProspectus";
+import { useBodyScrollLock } from "@/lib/scroll-lock";
 import {
   ComparisonMatrixSection,
   ExperienceCentreSection,
@@ -126,6 +127,7 @@ export function HomeShowcase({
   const [hoveredServiceIdx, setHoveredServiceIdx] = useState(0);
   const [lookbookCategory, setLookbookCategory] = useState<string>("All");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  useBodyScrollLock(lightboxIdx !== null);
 
   const hero = content.homepage_hero;
   const heroScenes = [
@@ -939,7 +941,8 @@ export function HomeShowcase({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex flex-col justify-between bg-obsidian/96 p-6 text-ivory backdrop-blur-md md:p-10"
+            data-lenis-prevent
+            className="fixed inset-0 z-[130] flex h-[100dvh] flex-col justify-between overflow-y-auto overscroll-none bg-obsidian/96 p-5 text-ivory backdrop-blur-md md:p-10"
             onClick={() => setLightboxIdx(null)}
           >
             <div className="flex items-center justify-between" onClick={(e) => e.stopPropagation()}>

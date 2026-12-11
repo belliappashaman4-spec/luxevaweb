@@ -28,7 +28,18 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    const onScrollLock = (e: Event) => {
+      const locked = Boolean((e as CustomEvent<{ locked?: boolean }>).detail?.locked);
+      if (locked) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    };
+    window.addEventListener("luxevacare:scroll-lock", onScrollLock as EventListener);
+
     return () => {
+      window.removeEventListener("luxevacare:scroll-lock", onScrollLock as EventListener);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

@@ -8,6 +8,7 @@ import { Menu, Phone, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { NavItem, SiteSettings } from "@/lib/types";
 import { openQuoteModal } from "@/components/BookConsultationModal";
+import { useBodyScrollLock } from "@/lib/scroll-lock";
 
 export function SiteHeader({
   settings,
@@ -24,6 +25,8 @@ export function SiteHeader({
     pathname.startsWith("/mobile-preview");
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useBodyScrollLock(menuOpen);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -44,7 +47,9 @@ export function SiteHeader({
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 transition-all duration-500 ${
+          menuOpen ? "z-[100]" : "z-50"
+        } ${
           transparent
             ? "bg-transparent py-6 text-ivory"
             : "border-b border-charcoal/10 bg-ivory/95 py-4 text-charcoal backdrop-blur-md"
@@ -179,7 +184,9 @@ export function SiteHeader({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-obsidian px-8 pb-12 pt-28 text-ivory lg:hidden"
+            data-lenis-prevent
+            style={{ WebkitOverflowScrolling: "touch" }}
+            className="fixed inset-0 z-[95] flex h-[100dvh] flex-col justify-between overflow-y-auto overscroll-contain touch-pan-y bg-obsidian px-8 pb-12 pt-28 text-ivory lg:hidden"
           >
             <nav className="flex flex-col gap-6">
               {navItems.map((item, i) => (

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
+import { useBodyScrollLock } from "@/lib/scroll-lock";
 import {
   BookOpen,
   CheckCircle2,
@@ -377,6 +378,8 @@ export function DigitalProspectusModal({
 }) {
   const [open, setOpen] = useState(false);
 
+  useBodyScrollLock(open);
+
   useEffect(() => {
     const handler = () => setOpen(true);
     window.addEventListener("luxevacare:open-prospectus", handler);
@@ -400,63 +403,94 @@ export function DigitalProspectusModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-[115] flex items-center justify-center bg-obsidian/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[130] flex items-end justify-center overflow-hidden overscroll-none bg-obsidian/80 backdrop-blur-sm sm:items-center sm:p-4"
         >
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.24 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative grid w-full max-w-3xl overflow-hidden border border-charcoal/15 bg-ivory shadow-2xl md:grid-cols-12"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Download Digital Prospectus"
+            className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden border border-charcoal/15 bg-ivory shadow-2xl sm:max-h-[90dvh]"
           >
+            {/* Mobile Sticky Header */}
+            <div className="flex shrink-0 items-center justify-between border-b border-ivory/15 bg-obsidian px-5 py-3.5 text-ivory md:hidden">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-bronze-light">
+                  Official PDF · 17 Pages
+                </p>
+                <p className="font-editorial text-lg font-light leading-tight">
+                  Download Digital Prospectus
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close prospectus modal"
+                onClick={() => setOpen(false)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center border border-ivory/25 bg-ivory/10 text-ivory active:bg-bronze"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Desktop Close Button */}
             <button
               type="button"
               aria-label="Close prospectus modal"
               onClick={() => setOpen(false)}
-              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center border border-charcoal/15 bg-ivory text-charcoal hover:border-bronze hover:text-bronze"
+              className="absolute right-4 top-4 z-20 hidden h-8 w-8 items-center justify-center border border-charcoal/15 bg-ivory text-charcoal hover:border-bronze hover:text-bronze md:flex"
             >
               <X className="h-4 w-4" />
             </button>
 
-            {/* Left Cover Preview */}
-            <div className="hidden flex-col justify-between bg-obsidian p-7 text-ivory md:col-span-5 md:flex">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-bronze-light">
-                  Official Digital Prospectus · 17 Pages
-                </p>
-                <div className="relative mt-4 aspect-[720/1018] w-full overflow-hidden border border-ivory/20 shadow-lg">
-                  <Image
-                    src="/images/prospectus-cover.jpg"
-                    alt="LuxevaCare Official Digital Prospectus Cover"
-                    fill
-                    sizes="280px"
-                    className="object-cover"
-                  />
+            {/* Scrollable Modal Body */}
+            <div
+              data-lenis-prevent
+              className="grid flex-1 overflow-y-auto overscroll-contain touch-pan-y md:grid-cols-12"
+              style={{ WebkitOverflowScrolling: "touch" }}
+            >
+              {/* Left Cover Preview */}
+              <div className="hidden flex-col justify-between bg-obsidian p-7 text-ivory md:col-span-5 md:flex">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.24em] text-bronze-light">
+                    Official Digital Prospectus · 17 Pages
+                  </p>
+                  <div className="relative mt-4 aspect-[720/1018] w-full overflow-hidden border border-ivory/20 shadow-lg">
+                    <Image
+                      src="/images/prospectus-cover.jpg"
+                      alt="LuxevaCare Official Digital Prospectus Cover"
+                      fill
+                      sizes="280px"
+                      className="object-cover"
+                    />
+                  </div>
                 </div>
+                <p className="mt-4 text-[11px] leading-relaxed text-ivory/70">
+                  Includes 9 bespoke interior collections (Kitchens, Wardrobes, Bedrooms, Pooja Units,
+                  Wallpapers, TV &amp; Crockery Units) and Founder profile.
+                </p>
               </div>
-              <p className="mt-4 text-[11px] leading-relaxed text-ivory/70">
-                Includes 9 bespoke interior collections (Kitchens, Wardrobes, Bedrooms, Pooja Units,
-                Wallpapers, TV &amp; Crockery Units) and Founder profile.
-              </p>
-            </div>
 
-            {/* Right Lead Form */}
-            <div className="p-7 md:col-span-7 md:p-8">
-              <p className="eyebrow inline-flex items-center gap-1.5">
-                <Download className="h-3.5 w-3.5" />
-                Instant PDF Download
-              </p>
-              <h3 className="font-editorial mt-2 pr-6 text-3xl font-light text-charcoal">
-                Download Digital Prospectus
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-muted">
-                Enter your name, email ID, and phone number below to unlock instant access to our
-                17-page LuxevaCare Digital Prospectus PDF.
-              </p>
+              {/* Right Lead Form */}
+              <div className="p-5 pb-8 md:col-span-7 md:p-8">
+                <p className="eyebrow hidden items-center gap-1.5 md:inline-flex">
+                  <Download className="h-3.5 w-3.5" />
+                  Instant PDF Download
+                </p>
+                <h3 className="font-editorial hidden pr-6 text-3xl font-light text-charcoal md:mt-2 md:block">
+                  Download Digital Prospectus
+                </h3>
+                <p className="text-xs leading-relaxed text-muted md:mt-2">
+                  Enter your name, email ID, and phone number below to unlock instant access to our
+                  17-page LuxevaCare Digital Prospectus PDF.
+                </p>
 
-              <div className="mt-6">
-                <ProspectusLeadForm whatsappNumber={whatsappNumber} />
+                <div className="mt-5 md:mt-6">
+                  <ProspectusLeadForm whatsappNumber={whatsappNumber} />
+                </div>
               </div>
             </div>
           </motion.div>

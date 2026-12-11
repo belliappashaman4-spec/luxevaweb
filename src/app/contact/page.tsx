@@ -44,7 +44,7 @@ export default async function ContactPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
-      <div className="bg-ivory pb-28 pt-32 md:pt-40">
+      <div className="bg-ivory pb-36 pt-28 md:pt-40 lg:pb-28">
         <div className="mx-auto max-w-[1440px] px-6 md:px-12">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">

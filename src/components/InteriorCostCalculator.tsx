@@ -233,7 +233,7 @@ export function InteriorCostCalculator({
   }
 
   return (
-    <div id="cost-estimator" className="scroll-mt-28">
+    <div id="cost-estimator" className="scroll-mt-24">
       <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl">
           <p className="eyebrow inline-flex items-center gap-2">
@@ -256,9 +256,9 @@ export function InteriorCostCalculator({
         </p>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-12">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
         {/* Left Interactive Configurator */}
-        <div className="space-y-9 border border-charcoal/12 bg-ivory p-6 md:p-10 lg:col-span-7">
+        <div className="min-w-0 space-y-8 border border-charcoal/12 bg-ivory p-4 sm:p-6 md:p-10 lg:col-span-7 lg:space-y-9">
           {/* Step 1: Service Region + Home Configuration */}
           <div>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -470,14 +470,14 @@ export function InteriorCostCalculator({
         </div>
 
         {/* Right Live Estimate & BOQ Capture Card */}
-        <div className="flex flex-col justify-between bg-obsidian p-7 text-ivory md:p-10 lg:col-span-5">
+        <div className="min-w-0 flex flex-col justify-between bg-obsidian p-5 text-ivory sm:p-7 md:p-10 lg:col-span-5">
           <div>
-            <div className="flex items-center justify-between border-b border-ivory/15 pb-5">
-              <div>
+            <div className="flex items-center justify-between gap-3 border-b border-ivory/15 pb-5">
+              <div className="min-w-0">
                 <p className="text-[10px] uppercase tracking-[0.24em] text-bronze-light">
                   Estimated Turnkey Investment
                 </p>
-                <p className="font-editorial mt-2 text-4xl font-light text-ivory md:text-5xl">
+                <p className="font-editorial mt-2 text-3xl font-light text-ivory sm:text-4xl md:text-5xl">
                   {estimate.rangeText}
                 </p>
               </div>
@@ -508,7 +508,7 @@ export function InteriorCostCalculator({
               <p className="text-[10px] uppercase tracking-[0.2em] text-ivory/60">
                 Milestone Payment Schedule
               </p>
-              <div className="mt-2.5 grid grid-cols-4 gap-1.5 text-center text-[10px]">
+              <div className="mt-2.5 grid grid-cols-2 gap-2 text-center text-[10px] sm:grid-cols-4 sm:gap-1.5">
                 {[
                   { pct: "10%", lbl: "Booking" },
                   { pct: "40%", lbl: "3D Sign-Off" },

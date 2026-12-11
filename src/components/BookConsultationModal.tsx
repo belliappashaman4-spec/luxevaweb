@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useBodyScrollLock } from "@/lib/scroll-lock";
 import {
   ArrowRight,
   Building2,
@@ -60,6 +61,8 @@ export function BookConsultationModal({
     window.addEventListener("luxevacare:open-quote", handler as EventListener);
     return () => window.removeEventListener("luxevacare:open-quote", handler as EventListener);
   }, []);
+
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -126,78 +129,108 @@ export function BookConsultationModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-obsidian/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[130] flex items-end justify-center overflow-hidden overscroll-none bg-obsidian/80 backdrop-blur-sm sm:items-center sm:p-4"
         >
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.25 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative grid w-full max-w-3xl overflow-hidden border border-charcoal/15 bg-ivory shadow-2xl md:grid-cols-12"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Book Free 3D Interior Design Consultation"
+            className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden border border-charcoal/15 bg-ivory shadow-2xl sm:max-h-[90dvh]"
           >
+            {/* Mobile Sticky Header Bar (Always Visible) */}
+            <div className="flex shrink-0 items-center justify-between border-b border-ivory/15 bg-obsidian px-5 py-3.5 text-ivory md:hidden">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-bronze-light">
+                  LuxevaCare · Bengaluru &amp; Delhi NCR
+                </p>
+                <p className="font-editorial text-lg font-light leading-tight">
+                  Book Free 3D Consultation
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setOpen(false)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center border border-ivory/25 bg-ivory/10 text-ivory active:bg-bronze"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Desktop Close Button */}
             <button
               type="button"
               aria-label="Close modal"
               onClick={() => setOpen(false)}
-              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center border border-charcoal/15 bg-ivory text-charcoal hover:border-bronze hover:text-bronze"
+              className="absolute right-4 top-4 z-20 hidden h-8 w-8 items-center justify-center border border-charcoal/15 bg-ivory text-charcoal hover:border-bronze hover:text-bronze md:flex"
             >
               <X className="h-4 w-4" />
             </button>
 
-            {/* Left Brand Promise Column */}
-            <div className="flex flex-col justify-between bg-obsidian p-7 text-ivory md:col-span-5">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-bronze-light">
-                  LuxevaCare · Bengaluru &amp; Delhi NCR
-                </p>
-                <h3 className="font-editorial mt-3 text-3xl font-light leading-tight">
-                  Meet a Senior Interior Architect.
-                </h3>
-                <ul className="mt-6 space-y-3 text-xs text-ivory/80">
-                  {[
-                    "Complimentary 3D design concepts & layout review",
-                    "Transparent itemized quote with Price-Lock guarantee",
-                    "45-day assured handover & flat 10-year warranty",
-                    "Touch & experience materials at our Neotown studio",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bronze-light" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {/* Scrollable Body (Background locked; touch-scroll contained inside modal) */}
+            <div
+              data-lenis-prevent
+              className="grid flex-1 overflow-y-auto overscroll-contain touch-pan-y md:grid-cols-12"
+              style={{ WebkitOverflowScrolling: "touch" }}
+            >
+              {/* Left Brand Promise Column (Below form on mobile so form is immediately visible) */}
+              <div className="order-2 flex flex-col justify-between bg-obsidian p-5 pb-8 text-ivory md:order-1 md:col-span-5 md:p-7">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.24em] text-bronze-light">
+                    LuxevaCare · Bengaluru &amp; Delhi NCR
+                  </p>
+                  <h3 className="font-editorial mt-2 text-2xl font-light leading-tight md:mt-3 md:text-3xl">
+                    Meet a Senior Interior Architect.
+                  </h3>
+                  <ul className="mt-4 space-y-2.5 text-xs text-ivory/80 md:mt-6 md:space-y-3">
+                    {[
+                      "Complimentary 3D design concepts & layout review",
+                      "Transparent itemized quote with Price-Lock guarantee",
+                      "45-day assured handover & flat 10-year warranty",
+                      "Touch & experience materials at our Neotown studio",
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bronze-light" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-              <div className="mt-8 border-t border-ivory/15 pt-5 text-xs">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-bronze-light">
-                  Experience Centre
-                </p>
-                <p className="mt-1.5 leading-relaxed text-ivory/75">{address}</p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <a
-                    href={telHref}
-                    className="inline-flex items-center gap-1.5 text-ivory hover:text-bronze-light"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-bronze-light" />
-                    {phone}
-                  </a>
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-bronze-light hover:underline"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    WhatsApp
-                  </a>
+                <div className="mt-6 border-t border-ivory/15 pt-4 text-xs md:mt-8 md:pt-5">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-bronze-light">
+                    Experience Centre
+                  </p>
+                  <p className="mt-1.5 leading-relaxed text-ivory/75">{address}</p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <a
+                      href={telHref}
+                      className="inline-flex items-center gap-1.5 text-ivory hover:text-bronze-light"
+                    >
+                      <Phone className="h-3.5 w-3.5 text-bronze-light" />
+                      {phone}
+                    </a>
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-bronze-light hover:underline"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      WhatsApp
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Right Interactive Booking Form */}
-            <div className="p-7 md:col-span-7 md:p-8">
-              <div className="grid grid-cols-2 gap-2 border-b border-charcoal/12 pb-4 pr-6">
+              {/* Right Interactive Booking Form (Shown FIRST on mobile) */}
+              <div className="order-1 p-5 md:order-2 md:col-span-7 md:p-8">
+                <div className="grid grid-cols-2 gap-2 border-b border-charcoal/12 pb-4 md:pr-6">
                 <button
                   type="button"
                   onClick={() => setMode("3d_design")}
@@ -362,6 +395,7 @@ export function BookConsultationModal({
                   </p>
                 </form>
               )}
+              </div>
             </div>
           </motion.div>
         </motion.div>

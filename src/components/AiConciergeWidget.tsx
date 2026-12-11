@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import type { ChatMessage } from "@/lib/types";
+import { useBodyScrollLock } from "@/lib/scroll-lock";
 
 const INITIAL_QUICK_REPLIES = [
   "Complete Home Interiors",
@@ -47,6 +48,17 @@ export function AiConciergeWidget({
   const [hasSubmittedContact, setHasSubmittedContact] = useState(false);
   const [errorBanner, setErrorBanner] = useState("");
   const [showPromptBubble, setShowPromptBubble] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useBodyScrollLock(open && isMobileViewport);
 
   // Fallback / direct consultation form state
   const [directForm, setDirectForm] = useState({
@@ -223,7 +235,11 @@ export function AiConciergeWidget({
   }
 
   return (
-    <div className="fixed bottom-[76px] right-4 z-[80] flex flex-col items-end lg:bottom-7 lg:right-7">
+    <div
+      className={`fixed bottom-[76px] right-4 flex flex-col items-end lg:bottom-7 lg:right-7 ${
+        open ? "z-[130]" : "z-[80]"
+      }`}
+    >
       {/* Subtle non-intrusive studio greeting bubble */}
       <AnimatePresence>
         {!open && showPromptBubble && (
@@ -271,11 +287,12 @@ export function AiConciergeWidget({
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
+            aria-modal={isMobileViewport || undefined}
             aria-label={`${brandName} Interior Design Consultant`}
-            className="mb-4 flex h-[min(620px,calc(100vh-110px))] w-[min(410px,calc(100vw-24px))] flex-col overflow-hidden border border-charcoal/15 bg-ivory shadow-2xl"
+            className="fixed inset-0 z-[130] flex h-[100dvh] w-full flex-col overflow-hidden bg-ivory lg:static lg:mb-4 lg:h-[min(600px,calc(100dvh-110px))] lg:w-[min(410px,calc(100vw-24px))] lg:border lg:border-charcoal/15 lg:shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-ivory/10 bg-obsidian px-5 py-4 text-ivory">
+            <div className="flex shrink-0 items-center justify-between border-b border-ivory/10 bg-obsidian px-4 py-3.5 text-ivory sm:px-5 sm:py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-8 w-8 items-center justify-center border border-bronze/50 bg-bronze/15 text-bronze-light">
                   <Sparkles className="h-4 w-4" />
@@ -323,7 +340,11 @@ export function AiConciergeWidget({
 
             {/* Body */}
             {showFallbackForm ? (
-              <div className="flex-1 overflow-y-auto bg-ivory px-5 py-4">
+              <div
+                data-lenis-prevent
+                style={{ WebkitOverflowScrolling: "touch" }}
+                className="flex-1 overflow-y-auto overscroll-contain touch-pan-y bg-ivory px-5 py-4 pb-10"
+              >
                 <div className="mb-3 flex items-center gap-2 text-xs text-muted">
                   <ClipboardList className="h-4 w-4 text-bronze" />
                   <span>Share your project brief directly with our Bengaluru architects.</span>
@@ -490,7 +511,12 @@ export function AiConciergeWidget({
             ) : (
               <>
                 {/* Message Transcript */}
-                <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+                <div
+                  ref={scrollRef}
+                  data-lenis-prevent
+                  style={{ WebkitOverflowScrolling: "touch" }}
+                  className="flex-1 space-y-4 overflow-y-auto overscroll-contain touch-pan-y px-5 py-5"
+                >
                   {errorBanner && (
                     <div className="border border-amber-800/25 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
                       <p>{errorBanner}</p>
@@ -594,7 +620,7 @@ export function AiConciergeWidget({
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       placeholder="Describe your space or ask a question..."
-                      className="flex-1 border border-charcoal/15 bg-white px-3.5 py-2.5 text-xs text-charcoal outline-none placeholder:text-muted/70 focus:border-bronze"
+                      className="flex-1 border border-charcoal/15 bg-white px-3.5 py-2.5 text-base text-charcoal outline-none placeholder:text-muted/70 focus:border-bronze sm:text-xs"
                     />
                     <button
                       type="submit"
@@ -613,12 +639,12 @@ export function AiConciergeWidget({
       </AnimatePresence>
 
       {/* Floating Editorial Action Dock: Call Studio + Consult Studio */}
-      <div className="flex items-center gap-2.5">
+      <div className={`items-center gap-2.5 ${open ? "hidden lg:flex" : "flex"}`}>
         <a
           href={telHref}
           title={`Call ${brandName} (${phone})`}
           aria-label={`Call ${brandName} at ${phone}`}
-          className="group flex items-center gap-2.5 border border-bronze/40 bg-ivory/95 px-4 py-3.5 text-charcoal shadow-xl backdrop-blur-md transition-all duration-300 hover:border-bronze hover:bg-bronze hover:text-ivory"
+          className="group hidden items-center gap-2.5 border border-bronze/40 bg-ivory/95 px-4 py-3.5 text-charcoal shadow-xl backdrop-blur-md transition-all duration-300 hover:border-bronze hover:bg-bronze hover:text-ivory lg:flex"
         >
           <Phone className="h-4 w-4 text-bronze transition-colors duration-300 group-hover:text-ivory" />
           <span className="hidden text-[11px] font-medium uppercase tracking-[0.2em] sm:inline">
